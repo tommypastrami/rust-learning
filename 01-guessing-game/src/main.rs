@@ -21,43 +21,52 @@ fn read_number(prompt: &str) -> u32{
 }
 
 fn main() {
-    
     println!("Guess the number!");
-    let mut counter = 0;
 
-    let low = read_number("Lowest number: ");
+    let low = read_number("Lowest number:");
     let high = read_number("Highest number:");
 
-    if low>= high{
+    if low >= high {
         println!("The lowest number must be less than the highest.");
         return;
     }
 
-    let secret_number = rand::rng().random_range(low..=high);
-
     loop {
-        //println!("The secret number is: {}", secret_number);
-        
-        let guess = read_number("Please input your guess.");
-        
-        if guess < low || guess > high
-        {  
-            println!("Guess a number from {} to {}!", low, high);
-            continue;
-        }
+        let secret_number = rand::rng().random_range(low..=high);
+        let mut attempts = 0;
 
-        counter += 1;
+        loop {
+            let guess = read_number("Please input your guess.");
 
-        println!("You guessed: {guess}");
+            if guess < low || guess > high {
+                println!("Guess a number from {low} to {high}.");
+                continue;
+            }
 
-        match guess.cmp(&secret_number) {
-            Ordering::Less => println!("Guess Higher!"),
-            Ordering::Greater => println!("Guess Lower"),
-            Ordering::Equal => {
-                println!("You win!");
-                break;
+            attempts += 1;
+
+            println!("You guessed: {guess}");
+
+            match guess.cmp(&secret_number) {
+                Ordering::Less => println!("Too small!"),
+                Ordering::Greater => println!("Too big!"),
+                Ordering::Equal => {
+                    println!("You win! Attempts: {attempts}");
+                    break;
+                }
             }
         }
+
+        println!("Play again? (y/n)");
+
+        let mut answer = String::new();
+
+        io::stdin()
+            .read_line(&mut answer)
+            .expect("Failed to read line");
+
+        if answer.trim() != "y" {
+            break;
+        }
     }
-    println!("You took {} attempts", counter);
 }
