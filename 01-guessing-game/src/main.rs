@@ -2,24 +2,51 @@ use rand::prelude::*;
 use std::cmp::Ordering;
 use std::io;
 
+
+fn read_number(prompt: &str) -> u32{
+    loop {
+        println!("{}", prompt);
+
+        let mut input = String::new();
+
+        io::stdin().read_line(&mut input)
+        .expect("Failed to read this line");
+
+        match input.trim().parse(){
+            Ok(num) => return num,
+            Err(_) => println!("Type a whole number")
+        }
+
+    }
+}
+
 fn main() {
-    let secret_number = rand::rng().random_range(1..=100);
+    
     println!("Guess the number!");
+    let mut counter = 0;
+
+    let low = read_number("Lowest number: ");
+    let high = read_number("Highest number:");
+
+    if low>= high{
+        println!("The lowest number must be less than the highest.");
+        return;
+    }
+
+    let secret_number = rand::rng().random_range(low..=high);
 
     loop {
         //println!("The secret number is: {}", secret_number);
-        println!("Please input your guess.");
+        
+        let guess = read_number("Please input your guess.");
+        
+        if guess < low || guess > high
+        {  
+            println!("Guess a number from {} to {}!", low, high);
+            continue;
+        }
 
-        let mut guess = String::new();
-
-        io::stdin()
-            .read_line(&mut guess)
-            .expect("Failed to read line");
-
-        let guess: u32 = match guess.trim().parse() {
-            Ok(num) => num,
-            Err(_) => continue,
-        };
+        counter += 1;
 
         println!("You guessed: {guess}");
 
@@ -32,4 +59,5 @@ fn main() {
             }
         }
     }
+    println!("You took {} attempts", counter);
 }
